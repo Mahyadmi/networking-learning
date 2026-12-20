@@ -1,0 +1,320 @@
+{
+  "repo": "networking-learning",
+  "title": "Networking",
+  "brand": "Networking",
+  "intro": "Follow packets through switches, routers and services. Practise subnet calculations and troubleshoot fictional office networks.",
+  "weeks": [
+    {
+      "week": 1,
+      "title": "Packet delivery",
+      "slug": "week-01-packet-delivery",
+      "skills": [
+        {
+          "name": "Frame",
+          "definition": "A link-layer unit sent across one local network segment.",
+          "example": "A switch forwards a local unit using the gateway’s MAC address"
+        },
+        {
+          "name": "Packet",
+          "definition": "An IP unit carrying source and destination addresses across networks.",
+          "example": "A router selects the next hop using the remote IP destination"
+        },
+        {
+          "name": "Segment",
+          "definition": "A TCP unit carrying part of a byte stream between endpoints.",
+          "example": "A TCP sequence number identifies the position of bytes in transit"
+        }
+      ],
+      "case": "A laptop reaches an application through a router. The destination MAC changes at the router.",
+      "diagnosis": "Each routed hop uses a new link-layer frame. Without translation the end IP addresses stay the same while the hop limit decreases.",
+      "task": "Draw the source and destination at each layer for a client reaching a remote server.",
+      "solution": "The first frame targets the local gateway. The IP destination is the server. The router wraps the packet in a new frame towards the next hop."
+    },
+    {
+      "week": 2,
+      "title": "Switching and learning",
+      "slug": "week-02-switching-and-learning",
+      "skills": [
+        {
+          "name": "MAC address",
+          "definition": "A link-layer address used for local frame delivery.",
+          "example": "The switch learns a six-octet source identifier"
+        },
+        {
+          "name": "Forwarding table",
+          "definition": "A switch mapping from learned source addresses to ports within a VLAN.",
+          "example": "A record associates address B with port 3 and VLAN 10"
+        },
+        {
+          "name": "Broadcast domain",
+          "definition": "The set of interfaces reached by a local broadcast.",
+          "example": "A discovery broadcast reaches every eligible port in VLAN 10"
+        }
+      ],
+      "case": "A switch receives its first frame from A on port 1 destined for unknown B.",
+      "diagnosis": "It learns A from the source. An unknown unicast normally goes to eligible ports in that VLAN except the arrival port.",
+      "task": "Trace B replying from port 3 and A sending a second frame.",
+      "solution": "The switch learns B on 3 and forwards the reply to 1. The next frame for B can go directly to 3."
+    },
+    {
+      "week": 3,
+      "title": "IPv4 addressing",
+      "slug": "week-03-ipv4-addressing",
+      "skills": [
+        {
+          "name": "Prefix length",
+          "definition": "Number of leading bits identifying an IPv4 network.",
+          "example": "The 26 in 192.0.2.70/26"
+        },
+        {
+          "name": "Network address",
+          "definition": "The address with all host bits cleared.",
+          "example": "The first address of the .64 through .127 block"
+        },
+        {
+          "name": "Broadcast address",
+          "definition": "The all-host-bits-set destination on an ordinary IPv4 broadcast subnet.",
+          "example": "A local broadcast targets 192.0.2.127 in the example"
+        }
+      ],
+      "case": "A workstation has 192.0.2.70/26. Its proposed gateway is 192.0.2.1.",
+      "diagnosis": "A /26 leaves six host bits. Blocks contain 64 addresses. The workstation lies in the .64 to .127 block.",
+      "task": "Choose a conventional gateway and state the host range for that block.",
+      "solution": "Use an available router address such as .65. Conventional hosts span .65 through .126. The proposed .1 is outside this subnet."
+    },
+    {
+      "week": 4,
+      "title": "Variable-length subnet planning",
+      "slug": "week-04-variable-length-subnet-planning",
+      "skills": [
+        {
+          "name": "VLSM",
+          "definition": "Using different prefix lengths to fit different network sizes.",
+          "example": "One office uses /25 for staff and /27 for printers"
+        },
+        {
+          "name": "Host capacity",
+          "definition": "The number of assignable interface addresses within a subnet.",
+          "example": "A conventional /27 provides 30 assignable addresses"
+        },
+        {
+          "name": "Alignment",
+          "definition": "Starting a subnet on a valid boundary for its block size.",
+          "example": "A /26 can begin at .64 but cannot begin at .70"
+        }
+      ],
+      "case": "A /24 must serve 100, 50 and 20 hosts across three segments.",
+      "diagnosis": "Allocate largest first. The smallest conventional blocks are 128, 64 and 32 addresses respectively.",
+      "task": "Allocate the segments from 192.0.2.0/24 and label the remaining block.",
+      "solution": "Use .0/25, .128/26 and .192/27. The free block is .224/27. Confirm the host counts include required gateway addresses."
+    },
+    {
+      "week": 5,
+      "title": "VLANs and trunks",
+      "slug": "week-05-vlans-and-trunks",
+      "skills": [
+        {
+          "name": "Access port",
+          "definition": "A switch port typically carrying one untagged user VLAN.",
+          "example": "A desk phone connects through an ordinary single-VLAN endpoint connection"
+        },
+        {
+          "name": "Trunk",
+          "definition": "A link carrying several VLANs, usually with 802.1Q tags.",
+          "example": "The switch uplink carries staff and guest traffic on different tags"
+        },
+        {
+          "name": "Inter-VLAN routing",
+          "definition": "Forwarding between separate VLAN networks using a layer-three interface.",
+          "example": "A router forwards permitted requests between staff and printer networks"
+        }
+      ],
+      "case": "VLAN 20 works within each switch but fails between them. VLAN 10 works across the same link.",
+      "diagnosis": "The shared link is active. Compare permitted VLANs and tagging at both ends before investigating routing.",
+      "task": "Sketch two switches with staff VLAN 10 and guest VLAN 20. Mark the required trunk policy.",
+      "solution": "Carry both required VLANs consistently on the trunk. Put endpoints on the correct access VLAN. Apply guest-to-staff policy at the routing boundary."
+    },
+    {
+      "week": 6,
+      "title": "Routing decisions",
+      "slug": "week-06-routing-decisions",
+      "skills": [
+        {
+          "name": "Next hop",
+          "definition": "Adjacent destination to which a router forwards a packet.",
+          "example": "The adjacent gateway selected for the next forwarding step"
+        },
+        {
+          "name": "Longest prefix match",
+          "definition": "Selecting the most specific matching route in a forwarding table.",
+          "example": "The router selects /25 over a matching /24 in the same table"
+        },
+        {
+          "name": "Default route",
+          "definition": "A catch-all route used when no more specific route matches.",
+          "example": "A packet with no specific route leaves through gateway A"
+        }
+      ],
+      "case": "A table has 0.0.0.0/0 via A, 198.51.100.0/24 via B and 198.51.100.0/25 via C.",
+      "diagnosis": "The /25 covers .0 through .127. It overrides the /24 only for that half of the network.",
+      "task": "Select next hops for .20, .180 and a destination in 203.0.113.0/24.",
+      "solution": "Use C for .20, B for .180 and A for 203.0.113.8. Confirm each next hop is reachable and a return route exists."
+    },
+    {
+      "week": 7,
+      "title": "Address assignment",
+      "slug": "week-07-address-assignment",
+      "skills": [
+        {
+          "name": "DHCP lease",
+          "definition": "A time-limited assignment of network configuration to a client.",
+          "example": "A device receives its address for eight hours"
+        },
+        {
+          "name": "Reservation",
+          "definition": "A server mapping that assigns a predictable address to a recognised client.",
+          "example": "A printer receives the same assigned address on each renewal"
+        },
+        {
+          "name": "DHCP relay",
+          "definition": "A component forwarding client discovery messages to a server on another network.",
+          "example": "A router forwards discovery traffic to the central address server"
+        }
+      ],
+      "case": "An office pool spans .20 through .99. Seventy-eight leases are active and six devices arrive.",
+      "diagnosis": "The inclusive range contains 80 addresses before exclusions. Only two are free under those assumptions.",
+      "task": "Calculate the shortage and describe what to check before expanding the pool.",
+      "solution": "Four clients lack addresses. Check exclusions, reservations, subnet boundaries and duplicate static allocations before assigning a larger valid range."
+    },
+    {
+      "week": 8,
+      "title": "DNS resolution",
+      "slug": "week-08-dns-resolution",
+      "skills": [
+        {
+          "name": "Recursive resolver",
+          "definition": "A service that obtains a final answer on behalf of a client.",
+          "example": "A client asks a service to find and cache the final answer"
+        },
+        {
+          "name": "Authoritative server",
+          "definition": "A server supplying records for a zone it serves.",
+          "example": "A zone operator publishes the current address for a name"
+        },
+        {
+          "name": "TTL",
+          "definition": "The advertised time a cached answer may normally be reused.",
+          "example": "A cached mapping may be kept for another 600 seconds"
+        }
+      ],
+      "case": "A resolver cached an address at 10:00 for 600 seconds. The origin changes at 10:04.",
+      "diagnosis": "The cached response may remain valid until 10:10. Existing application connections may persist longer.",
+      "task": "Plan a move to a new address and identify when an old answer is unexpected.",
+      "solution": "Lower TTL ahead of the move and allow earlier TTLs to expire. Compare fresh and cached lookups after 10:10 and check persistent connections separately."
+    },
+    {
+      "week": 9,
+      "title": "TCP and UDP",
+      "slug": "week-09-tcp-and-udp",
+      "skills": [
+        {
+          "name": "TCP",
+          "definition": "A reliable ordered byte stream with connection state.",
+          "example": "A file client needs missing bytes retransmitted in order"
+        },
+        {
+          "name": "UDP",
+          "definition": "A datagram service that leaves ordering and retransmission to applications.",
+          "example": "A voice application accepts individual datagrams and handles late arrivals"
+        },
+        {
+          "name": "Port",
+          "definition": "A transport identifier used to direct traffic to an application endpoint.",
+          "example": "A destination value of 443 identifies the intended transport endpoint"
+        }
+      ],
+      "case": "A file transfer must arrive intact. A live voice stream loses value if late audio blocks newer audio.",
+      "diagnosis": "Ordered retransmission suits a file. Real-time media often uses datagrams with timestamps and loss handling.",
+      "task": "Choose a transport strategy for each and explain how to measure quality.",
+      "solution": "For the file verify completion and contents. For voice measure delay, jitter and loss. A UDP application must handle missing or reordered messages explicitly."
+    },
+    {
+      "week": 10,
+      "title": "IPv6 fundamentals",
+      "slug": "week-10-ipv6-fundamentals",
+      "skills": [
+        {
+          "name": "IPv6 prefix",
+          "definition": "The leading part of a 128-bit address identifying a range.",
+          "example": "The common leading 48 bits of the documentation range"
+        },
+        {
+          "name": "Link-local address",
+          "definition": "An address with scope limited to its local link.",
+          "example": "A neighbour is reachable on the same interface using an fe80:: address"
+        },
+        {
+          "name": "Neighbour Discovery",
+          "definition": "IPv6 mechanisms for resolving neighbours and discovering routers.",
+          "example": "A router advertisement tells hosts about a local IPv6 router"
+        }
+      ],
+      "case": "A machine has a link-local address but lacks a usable route to a remote IPv6 network.",
+      "diagnosis": "Local communication can work without a global address or a default route. Check router advertisements and assigned prefixes.",
+      "task": "Split 2001:db8:42::/48 into two example /64 networks and calculate the available count.",
+      "solution": "Use 2001:db8:42:1::/64 and 2001:db8:42:2::/64. Sixteen subnet bits provide 65,536 possible /64s."
+    },
+    {
+      "week": 11,
+      "title": "Network performance",
+      "slug": "week-11-network-performance",
+      "skills": [
+        {
+          "name": "Latency",
+          "definition": "Elapsed delay for an operation or path.",
+          "example": "One request takes 80 ms for a round trip"
+        },
+        {
+          "name": "Throughput",
+          "definition": "Useful data transferred per unit time.",
+          "example": "A transfer delivers five megabytes each second"
+        },
+        {
+          "name": "Jitter",
+          "definition": "Variation in packet delay across a sequence.",
+          "example": "Packets arrive after delays of 10, 40 and 15 milliseconds"
+        }
+      ],
+      "case": "A 100 MB file transfers in 20 seconds over a nominal 100 Mb/s connection.",
+      "diagnosis": "The application achieves 5 MB/s or 40 Mb/s in decimal units. The link rate alone cannot isolate the bottleneck.",
+      "task": "Compare a 10-second transfer with the original and propose two controlled measurements.",
+      "solution": "Throughput doubles to 80 Mb/s. Compare endpoint disk speed and retransmission or competing traffic over the same window before changing the link."
+    },
+    {
+      "week": 12,
+      "title": "Office network design",
+      "slug": "week-12-office-network-design",
+      "skills": [
+        {
+          "name": "Failure domain",
+          "definition": "Resources that can fail together because of a common dependency.",
+          "example": "One power supply outage stops both switches"
+        },
+        {
+          "name": "Redundancy",
+          "definition": "Independent capacity available after a component fails.",
+          "example": "A second independent uplink can carry traffic during failure"
+        },
+        {
+          "name": "Acceptance test",
+          "definition": "A measurable check that the network meets its intended behaviour.",
+          "example": "Confirm that guest devices cannot reach the staff subnet"
+        }
+      ],
+      "case": "Two office switches share one uplink and power supply. Guest and staff networks need separation.",
+      "diagnosis": "Two switches still share failure points. Map power and routing dependencies alongside VLANs.",
+      "task": "Design a small branch with 40 staff and 20 guests. Submit a subnet plan, isolation test and outage drill.",
+      "solution": "Allocate .0/26 and .64/27 within 192.0.2.0/24. Verify guest internet access and blocked staff access in a simulation. Provide separate upstream and power paths where availability requires them."
+    }
+  ]
+}
