@@ -28,7 +28,48 @@
       "case": "A laptop reaches an application through a router. The destination MAC changes at the router.",
       "diagnosis": "Each routed hop uses a new link-layer frame. Without translation the end IP addresses stay the same while the hop limit decreases.",
       "task": "Draw the source and destination at each layer for a client reaching a remote server.",
-      "solution": "The first frame targets the local gateway. The IP destination is the server. The router wraps the packet in a new frame towards the next hop."
+      "solution": "The first frame targets the local gateway. The IP destination is the server. The router wraps the packet in a new frame towards the next hop.",
+      "guide": {
+        "explanation": "Data is wrapped in layers. The application's data goes in a TCP segment, the segment goes in an IP packet, and the packet goes in an Ethernet frame. Each router removes the old frame and builds a new one. That is why the MAC addresses change at every hop while the IP addresses stay the same, unless NAT is used.",
+        "table": {
+          "headings": [
+            "Layer",
+            "Unit",
+            "Address",
+            "A quick test"
+          ],
+          "rows": [
+            [
+              "4 Transport",
+              "Segment",
+              "Port",
+              "`Test-NetConnection server -Port 443`"
+            ],
+            [
+              "3 Network",
+              "Packet",
+              "IP address",
+              "`ping`, `tracert`"
+            ],
+            [
+              "2 Data link",
+              "Frame",
+              "MAC address",
+              "`arp -a`"
+            ],
+            [
+              "1 Physical",
+              "Bits",
+              "None",
+              "Link light, cable"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Expecting to see a remote server's MAC address in `arp -a`. You only see devices on your own network, so for anything remote you see the router's MAC.",
+        "question": "What happens when your laptop opens a website?",
+        "answer": "It looks up the name in DNS. Because the address is on another network, it sends the packets to the default gateway. Routers pass them along, a TCP connection opens on port 443, TLS secures it, and the browser asks for the page."
+      }
     },
     {
       "week": 2,
@@ -54,7 +95,38 @@
       "case": "A switch receives its first frame from A on port 1 destined for unknown B.",
       "diagnosis": "It learns A from the source. An unknown unicast normally goes to eligible ports in that VLAN except the arrival port.",
       "task": "Trace B replying from port 3 and A sending a second frame.",
-      "solution": "The switch learns B on 3 and forwards the reply to 1. The next frame for B can go directly to 3."
+      "solution": "The switch learns B on 3 and forwards the reply to 1. The next frame for B can go directly to 3.",
+      "guide": {
+        "explanation": "A switch learns by reading the source MAC address of every frame and noting the port. If it knows the destination, it sends the frame out of one port. If it does not, it floods the frame to every other port in the same VLAN.",
+        "table": {
+          "headings": [
+            "Frame arrives",
+            "Switch learns",
+            "Switch does"
+          ],
+          "rows": [
+            [
+              "A to B, B unknown",
+              "A is on port 1",
+              "Floods to all other ports"
+            ],
+            [
+              "B replies to A",
+              "B is on port 2",
+              "Sends to port 1 only"
+            ],
+            [
+              "A to B again",
+              "Nothing new",
+              "Sends to port 2 only"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Connecting two switch ports together by accident. Without spanning tree, broadcasts loop for ever and the whole network slows down or stops.",
+        "question": "What is the difference between a switch and a router?",
+        "answer": "A switch connects devices inside one network and uses MAC addresses. A router connects different networks and uses IP addresses. Many small-office boxes do both."
+      }
     },
     {
       "week": 3,
@@ -80,7 +152,54 @@
       "case": "A workstation has 192.0.2.70/26. Its proposed gateway is 192.0.2.1.",
       "diagnosis": "A /26 leaves six host bits. Blocks contain 64 addresses. The workstation lies in the .64 to .127 block.",
       "task": "Choose a conventional gateway and state the host range for that block.",
-      "solution": "Use an available router address such as .65. Conventional hosts span .65 through .126. The proposed .1 is outside this subnet."
+      "solution": "Use an available router address such as .65. Conventional hosts span .65 through .126. The proposed .1 is outside this subnet.",
+      "guide": {
+        "explanation": "The prefix tells you how many bits name the network. For the last octet, work out the block size: 256 minus the mask value. A /26 has the mask 255.255.255.192, so the blocks are 64 wide: 0, 64, 128 and 192.",
+        "table": {
+          "headings": [
+            "Prefix",
+            "Mask",
+            "Block size",
+            "Usable hosts"
+          ],
+          "rows": [
+            [
+              "/24",
+              "255.255.255.0",
+              "256",
+              "254"
+            ],
+            [
+              "/25",
+              "255.255.255.128",
+              "128",
+              "126"
+            ],
+            [
+              "/26",
+              "255.255.255.192",
+              "64",
+              "62"
+            ],
+            [
+              "/27",
+              "255.255.255.224",
+              "32",
+              "30"
+            ],
+            [
+              "/30",
+              "255.255.255.252",
+              "4",
+              "2"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Checking only that the gateway \"looks similar\". 192.0.2.70/26 is in the block 64 to 127, so a gateway of 192.0.2.1 is on another subnet and cannot be reached directly.",
+        "question": "How do you work out whether two addresses are on the same subnet?",
+        "answer": "I find the block size from the mask and see which block each address falls in. With a /26 the blocks start at 0, 64, 128 and 192, so .70 and .100 are together, but .70 and .1 are not."
+      }
     },
     {
       "week": 4,
@@ -106,7 +225,48 @@
       "case": "A /24 must serve 100, 50 and 20 hosts across three segments.",
       "diagnosis": "Allocate largest first. The smallest conventional blocks are 128, 64 and 32 addresses respectively.",
       "task": "Allocate the segments from 192.0.2.0/24 and label the remaining block.",
-      "solution": "Use .0/25, .128/26 and .192/27. The free block is .224/27. Confirm the host counts include required gateway addresses."
+      "solution": "Use .0/25, .128/26 and .192/27. The free block is .224/27. Confirm the host counts include required gateway addresses.",
+      "guide": {
+        "explanation": "VLSM means using different subnet sizes in one range. Always place the biggest network first. Each block must start on a multiple of its own size.",
+        "table": {
+          "headings": [
+            "Need",
+            "Subnet",
+            "Range",
+            "Usable"
+          ],
+          "rows": [
+            [
+              "100 hosts",
+              "192.0.2.0/25",
+              ".0 to .127",
+              "126"
+            ],
+            [
+              "50 hosts",
+              "192.0.2.128/26",
+              ".128 to .191",
+              "62"
+            ],
+            [
+              "20 hosts",
+              "192.0.2.192/27",
+              ".192 to .223",
+              "30"
+            ],
+            [
+              "Spare",
+              "192.0.2.224/27",
+              ".224 to .255",
+              "30"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Forgetting that the router needs an address too. Twenty devices plus a gateway is 21 addresses, before any room for growth.",
+        "question": "How would you split a /24 for three teams of different sizes?",
+        "answer": "I'd sort them from largest to smallest, choose the smallest block that fits each with room to grow, and place them in order. Then I'd check that nothing overlaps and write down what is left."
+      }
     },
     {
       "week": 5,
@@ -132,7 +292,34 @@
       "case": "VLAN 20 works within each switch but fails between them. VLAN 10 works across the same link.",
       "diagnosis": "The shared link is active. Compare permitted VLANs and tagging at both ends before investigating routing.",
       "task": "Sketch two switches with staff VLAN 10 and guest VLAN 20. Mark the required trunk policy.",
-      "solution": "Carry both required VLANs consistently on the trunk. Put endpoints on the correct access VLAN. Apply guest-to-staff policy at the routing boundary."
+      "solution": "Carry both required VLANs consistently on the trunk. Put endpoints on the correct access VLAN. Apply guest-to-staff policy at the routing boundary.",
+      "guide": {
+        "explanation": "A VLAN splits one switch into separate networks. An access port belongs to one VLAN and goes to a PC. A trunk carries several VLANs between switches, using a tag to keep them apart. Traffic between VLANs has to pass through a router or a layer 3 switch.",
+        "table": {
+          "headings": [
+            "Symptom",
+            "Likely cause"
+          ],
+          "rows": [
+            [
+              "One VLAN fails between switches, others work",
+              "It is missing from the trunk's allowed list"
+            ],
+            [
+              "A PC gets the wrong IP range",
+              "The access port is in the wrong VLAN"
+            ],
+            [
+              "Same VLAN works, different VLANs do not",
+              "No routing between VLANs, or a firewall rule"
+            ]
+          ]
+        },
+        "example": "interface GigabitEthernet0/24\n switchport mode trunk\n switchport trunk allowed vlan 10,20\n!\nshow interfaces trunk\nshow vlan brief",
+        "mistake": "Typing `switchport trunk allowed vlan 20` on a live Cisco trunk. That replaces the list. To keep the others you need `allowed vlan add 20`.",
+        "question": "Why would a company use VLANs?",
+        "answer": "To separate groups such as staff, guests and phones without buying separate switches. It limits broadcasts, and a firewall can control what passes between them."
+      }
     },
     {
       "week": 6,
@@ -158,7 +345,38 @@
       "case": "A table has 0.0.0.0/0 via A, 198.51.100.0/24 via B and 198.51.100.0/25 via C.",
       "diagnosis": "The /25 covers .0 through .127. It overrides the /24 only for that half of the network.",
       "task": "Select next hops for .20, .180 and a destination in 203.0.113.0/24.",
-      "solution": "Use C for .20, B for .180 and A for 203.0.113.8. Confirm each next hop is reachable and a return route exists."
+      "solution": "Use C for .20, B for .180 and A for 203.0.113.8. Confirm each next hop is reachable and a return route exists.",
+      "guide": {
+        "explanation": "A router compares the destination with every route and picks the most specific match, meaning the longest prefix. The default route 0.0.0.0/0 matches everything, so it is used only when nothing better fits.",
+        "table": {
+          "headings": [
+            "Destination",
+            "Matching routes",
+            "Winner"
+          ],
+          "rows": [
+            [
+              "198.51.100.20",
+              "/0, /24, /25",
+              "/25 via C"
+            ],
+            [
+              "198.51.100.200",
+              "/0, /24",
+              "/24 via B"
+            ],
+            [
+              "203.0.113.5",
+              "/0",
+              "/0 via A"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Checking only the way out. The reply needs a route back too, so a correct route on one side can still look like a dead connection.",
+        "question": "How does a router choose between several routes?",
+        "answer": "It picks the longest matching prefix, so a /25 beats a /24. If the prefixes are the same, it compares how trusted the source of the route is, then the metric. The default route is the last resort."
+      }
     },
     {
       "week": 7,
@@ -184,7 +402,38 @@
       "case": "An office pool spans .20 through .99. Seventy-eight leases are active and six devices arrive.",
       "diagnosis": "The inclusive range contains 80 addresses before exclusions. Only two are free under those assumptions.",
       "task": "Calculate the shortage and describe what to check before expanding the pool.",
-      "solution": "Four clients lack addresses. Check exclusions, reservations, subnet boundaries and duplicate static allocations before assigning a larger valid range."
+      "solution": "Four clients lack addresses. Check exclusions, reservations, subnet boundaries and duplicate static allocations before assigning a larger valid range.",
+      "guide": {
+        "explanation": "DHCP gives out addresses in four steps: Discover, Offer, Request, Acknowledge. A Windows PC with no answer gives itself an address starting 169.254. That is the clearest sign that DHCP, the cable or the VLAN has failed.",
+        "table": {
+          "headings": [
+            "Fact",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Pool .20 to .99",
+              "80 addresses"
+            ],
+            [
+              "Active leases",
+              "78"
+            ],
+            [
+              "Free",
+              "2"
+            ],
+            [
+              "New devices",
+              "6, so 4 get no address"
+            ]
+          ]
+        },
+        "example": "ipconfig /release\nipconfig /renew\nipconfig /all",
+        "mistake": "Giving a printer a static address inside the DHCP pool. Sooner or later DHCP can hand the same address to a laptop. Use a reservation, or an address outside the pool.",
+        "question": "A PC has the address 169.254.10.5. What does that tell you?",
+        "answer": "It didn't get an answer from DHCP. I'd check the cable or Wi-Fi and the VLAN, then see whether other PCs are affected. If they are, I'd check the DHCP server and whether the pool is full."
+      }
     },
     {
       "week": 8,
@@ -210,7 +459,38 @@
       "case": "A resolver cached an address at 10:00 for 600 seconds. The origin changes at 10:04.",
       "diagnosis": "The cached response may remain valid until 10:10. Existing application connections may persist longer.",
       "task": "Plan a move to a new address and identify when an old answer is unexpected.",
-      "solution": "Lower TTL ahead of the move and allow earlier TTLs to expire. Compare fresh and cached lookups after 10:10 and check persistent connections separately."
+      "solution": "Lower TTL ahead of the move and allow earlier TTLs to expire. Compare fresh and cached lookups after 10:10 and check persistent connections separately.",
+      "guide": {
+        "explanation": "Your PC asks a recursive resolver, which asks other servers until it reaches the authoritative one for that domain. Answers are cached for the TTL, counted in seconds. A 600-second answer cached at 10:00 can be used until 10:10, even if the record changed at 10:04.",
+        "table": {
+          "headings": [
+            "Record",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "A and AAAA",
+              "Name to IPv4 and IPv6 address"
+            ],
+            [
+              "CNAME",
+              "One name points to another name"
+            ],
+            [
+              "MX",
+              "Where the domain's email goes"
+            ],
+            [
+              "TXT",
+              "Verification, SPF and similar text"
+            ]
+          ]
+        },
+        "example": "nslookup www.example.com\nnslookup www.example.com 1.1.1.1\nipconfig /flushdns",
+        "mistake": "Lowering the TTL at the moment of the change. Caches already hold the old, longer value. Lower it at least one full old TTL beforehand.",
+        "question": "A website works by IP address but not by name. What is wrong?",
+        "answer": "That points to DNS. I'd run nslookup using the normal server and then a public one, and compare. I'd also check the PC's DNS settings, clear its cache and look for a wrong entry in the hosts file."
+      }
     },
     {
       "week": 9,
@@ -236,7 +516,46 @@
       "case": "A file transfer must arrive intact. A live voice stream loses value if late audio blocks newer audio.",
       "diagnosis": "Ordered retransmission suits a file. Real-time media often uses datagrams with timestamps and loss handling.",
       "task": "Choose a transport strategy for each and explain how to measure quality.",
-      "solution": "For the file verify completion and contents. For voice measure delay, jitter and loss. A UDP application must handle missing or reordered messages explicitly."
+      "solution": "For the file verify completion and contents. For voice measure delay, jitter and loss. A UDP application must handle missing or reordered messages explicitly.",
+      "guide": {
+        "explanation": "TCP opens a connection, numbers the data and sends lost pieces again. UDP just sends. TCP suits files and web pages that must be complete. UDP suits live voice, where a late packet is useless anyway.",
+        "table": {
+          "headings": [
+            "Port",
+            "Service"
+          ],
+          "rows": [
+            [
+              "22 TCP",
+              "SSH"
+            ],
+            [
+              "53 UDP and TCP",
+              "DNS"
+            ],
+            [
+              "80 and 443 TCP",
+              "HTTP and HTTPS (HTTP/3 uses 443 UDP)"
+            ],
+            [
+              "67 and 68 UDP",
+              "DHCP"
+            ],
+            [
+              "445 TCP",
+              "Windows file sharing"
+            ],
+            [
+              "3389 TCP and UDP",
+              "Remote Desktop"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Using ping to prove a service works. Ping shows that a host answers ICMP. It says nothing about whether port 443 is open.",
+        "question": "What is the difference between TCP and UDP?",
+        "answer": "TCP is reliable: it sets up a connection, checks delivery and keeps the order. UDP has less overhead but gives no guarantee. Web pages and files mostly use TCP, while calls and DNS lookups often use UDP."
+      }
     },
     {
       "week": 10,
@@ -262,7 +581,38 @@
       "case": "A machine has a link-local address but lacks a usable route to a remote IPv6 network.",
       "diagnosis": "Local communication can work without a global address or a default route. Check router advertisements and assigned prefixes.",
       "task": "Split 2001:db8:42::/48 into two example /64 networks and calculate the available count.",
-      "solution": "Use 2001:db8:42:1::/64 and 2001:db8:42:2::/64. Sixteen subnet bits provide 65,536 possible /64s."
+      "solution": "Use 2001:db8:42:1::/64 and 2001:db8:42:2::/64. Sixteen subnet bits provide 65,536 possible /64s.",
+      "guide": {
+        "explanation": "An IPv6 address has 128 bits, and a normal office network is a /64. Every interface has a link-local address starting fe80, which works only on that network. To reach the internet it also needs a global address and a router.",
+        "table": {
+          "headings": [
+            "IPv4 idea",
+            "IPv6 version"
+          ],
+          "rows": [
+            [
+              "ARP",
+              "Neighbour Discovery"
+            ],
+            [
+              "Broadcast",
+              "Multicast (there is no broadcast)"
+            ],
+            [
+              "169.254 address",
+              "fe80 link-local, always present and normal"
+            ],
+            [
+              "NAT to share one address",
+              "Usually not needed"
+            ]
+          ]
+        },
+        "example": "ipconfig\nping -6 example.com\nnetsh interface ipv6 show route",
+        "mistake": "Blocking all ICMPv6 on a firewall. IPv6 needs it for finding neighbours and for packet size discovery, so blocking everything breaks normal traffic.",
+        "question": "A PC has only an fe80 address. Is IPv6 broken?",
+        "answer": "The fe80 address itself is normal. Without a global address the PC can't reach other IPv6 networks, so I'd check whether it receives router advertisements and has a default route."
+      }
     },
     {
       "week": 11,
@@ -288,7 +638,38 @@
       "case": "A 100 MB file transfers in 20 seconds over a nominal 100 Mb/s connection.",
       "diagnosis": "The application achieves 5 MB/s or 40 Mb/s in decimal units. The link rate alone cannot isolate the bottleneck.",
       "task": "Compare a 10-second transfer with the original and propose two controlled measurements.",
-      "solution": "Throughput doubles to 80 Mb/s. Compare endpoint disk speed and retransmission or competing traffic over the same window before changing the link."
+      "solution": "Throughput doubles to 80 Mb/s. Compare endpoint disk speed and retransmission or competing traffic over the same window before changing the link.",
+      "guide": {
+        "explanation": "Bandwidth is the size of the pipe, throughput is what you really get, latency is the delay and jitter is how much that delay varies. Watch the units: links are sold in bits, and files are measured in bytes.",
+        "table": {
+          "headings": [
+            "Step",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "File in bits",
+              "100 MB × 8 = 800 Mb"
+            ],
+            [
+              "Throughput",
+              "800 Mb ÷ 20 s = 40 Mb/s"
+            ],
+            [
+              "Share of the 100 Mb/s link",
+              "40%"
+            ],
+            [
+              "Best case time",
+              "About 8 seconds, a little more with overhead"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Blaming the internet line after one test over Wi-Fi. Repeat it on a cable, at another time and to another server before deciding.",
+        "question": "A user says the network is slow. What do you do?",
+        "answer": "I'd ask what is slow, since when, and whether others see it. I'd compare Wi-Fi with cable, check latency and packet loss, and test the speed. Then I'd know whether it is the PC, the Wi-Fi, the link or one application."
+      }
     },
     {
       "week": 12,
@@ -314,7 +695,38 @@
       "case": "Two office switches share one uplink and power supply. Guest and staff networks need separation.",
       "diagnosis": "Two switches still share failure points. Map power and routing dependencies alongside VLANs.",
       "task": "Design a small branch with 40 staff and 20 guests. Submit a subnet plan, isolation test and outage drill.",
-      "solution": "Allocate .0/26 and .64/27 within 192.0.2.0/24. Verify guest internet access and blocked staff access in a simulation. Provide separate upstream and power paths where availability requires them."
+      "solution": "Allocate .0/26 and .64/27 within 192.0.2.0/24. Verify guest internet access and blocked staff access in a simulation. Provide separate upstream and power paths where availability requires them.",
+      "guide": {
+        "explanation": "Good design asks \"what stops working if this one thing fails?\" Two switches on the same uplink and the same power supply are still one failure away from an outage. Separate guests from staff with VLANs and a firewall rule, then prove it with tests.",
+        "table": {
+          "headings": [
+            "Test",
+            "Expected result"
+          ],
+          "rows": [
+            [
+              "Unplug uplink 1",
+              "Staff stay online"
+            ],
+            [
+              "Turn off power feed A",
+              "One switch stays up"
+            ],
+            [
+              "Guest device opens a staff file share",
+              "Refused"
+            ],
+            [
+              "Guest device opens a website",
+              "Works"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Writing \"redundant\" on the diagram without testing it. A backup link that nobody has tried may be wrongly configured.",
+        "question": "How would you design a small office network?",
+        "answer": "I'd ask about people, devices and critical services. I'd use separate VLANs for staff, guests and phones, with a firewall between them. I'd remove single points of failure where the cost makes sense, then document it and test each failure."
+      }
     }
   ]
 }
